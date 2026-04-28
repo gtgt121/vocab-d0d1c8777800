@@ -9,10 +9,11 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
-header{position:sticky;top:0;background:rgba(15,17,21,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:14px 22px;z-index:10}
-h1{margin:0 0 4px;font-size:17px;font-weight:600;letter-spacing:.3px}
-.sub{color:var(--text-dim);font-size:11px;margin-bottom:12px}
-.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+header{position:sticky;top:0;background:rgba(15,17,21,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:8px 22px;z-index:10}
+h1{margin:0;font-size:13px;font-weight:600;letter-spacing:.3px;color:var(--text-dim);white-space:nowrap}
+.title-row{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip-sep{width:1px;height:18px;background:var(--border);margin:0 2px}
 input#search,select{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:13px;outline:none;font-family:inherit}
 input#search{flex:1;min-width:220px}
 input#search:focus,select:focus{border-color:var(--accent)}
@@ -40,7 +41,7 @@ main{padding:18px 22px 80px;max-width:1100px;margin:0 auto}
 .ex{font-size:14px;color:var(--text);font-style:italic;line-height:1.6;min-width:0}
 .je{font-size:12.5px;color:var(--text-dim);line-height:1.55;margin-top:4px;font-style:normal}
 .meta{display:flex;flex-direction:column;gap:4px;align-items:flex-end;min-width:0}
-.az-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.az-row{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 12px;padding:8px 0;border-bottom:1px solid var(--border)}
 .az-chip{background:var(--surface-2);color:var(--text-dim);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:11px;cursor:pointer;user-select:none;font-family:inherit;min-width:24px;text-align:center}
 .az-chip.active{background:var(--accent-2);color:#0f1115;border-color:var(--accent-2);font-weight:700}
 .az-chip:hover{color:var(--text)}
@@ -58,15 +59,16 @@ main{padding:18px 22px 80px;max-width:1100px;margin:0 auto}
 .empty{text-align:center;padding:60px 20px;color:var(--text-dim)}
 .divider{margin:18px 0 10px;padding:6px 10px;font-size:11px;color:var(--text-dim);letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid var(--border)}
 @media (max-width:760px){
-  header{padding:10px 14px}
-  h1{font-size:15px}
-  main{padding:12px 14px 80px}
+  header{padding:6px 12px}
+  h1{font-size:12px}
+  .title-row{margin-bottom:4px;gap:8px}
+  main{padding:10px 14px 80px}
   .entry{grid-template-columns:20px 1fr;gap:6px;padding:10px 12px}
   .head{order:1;grid-column:2}
   .exwrap{order:2;grid-column:1/-1;padding-top:4px}
   .meta{order:3;grid-column:1/-1;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
-  .stats{margin-left:0;width:100%}
-  input#search{width:100%}
+  .stats{font-size:10.5px}
+  input#search{flex:1;min-width:140px}
   .word{font-size:14px}
   .ex{font-size:13.5px;line-height:1.55}
   .je{font-size:12px}
@@ -86,19 +88,22 @@ button.reset:hover{color:var(--text);border-color:var(--accent)}
 </head>
 <body>
 <header>
-  <h1>IELTS 8.5 Vocabulary & Idioms — Drama Edition</h1>
-  <div class="sub">≈700 words + ≈300 idioms / collocations · self-talk friendly · dark mode</div>
+  <div class="title-row">
+    <h1>IELTS 8.5 · Drama Vocab</h1>
+    <div class="stats">Learned <b id="learned">0</b>/<span id="total">0</span> · Showing <b id="shown">0</b></div>
+  </div>
   <div class="controls">
-    <input id="search" type="search" placeholder="Search word, meaning, example…" autocomplete="off"/>
+    <input id="search" type="search" placeholder="Search…" autocomplete="off"/>
     <div class="chips" id="kindChips">
       <button class="chip active" data-kind="all">All</button>
       <button class="chip" data-kind="w">Words</button>
       <button class="chip" data-kind="i">Idioms</button>
     </div>
+    <span class="chip-sep"></span>
     <div class="chips" id="tagChips">
-      <button class="chip active" data-tag="all">All sources</button>
-      <button class="chip" data-tag="V">Verified</button>
-      <button class="chip" data-tag="T">Teaching</button>
+      <button class="chip active" data-tag="all">Src</button>
+      <button class="chip" data-tag="V">V</button>
+      <button class="chip" data-tag="T">T</button>
     </div>
     <select id="showFilter">
       <option value="all">All shows</option>
@@ -113,13 +118,12 @@ button.reset:hover{color:var(--text);border-color:var(--accent)}
       <option>Friends</option>
     </select>
     <button class="reset" id="resumeBtn" style="display:none">🔖 続きから</button>
-    <button class="reset" id="shuffleBtn">🔀 Shuffle</button>
-    <button class="reset" id="resetLearned">Reset checks</button>
-    <div class="stats">Learned <b id="learned">0</b> / <span id="total">0</span> · Showing <b id="shown">0</b></div>
+    <button class="reset" id="shuffleBtn">🔀</button>
+    <button class="reset" id="resetLearned">Reset</button>
   </div>
-  <div class="az-row" id="azRow"></div>
 </header>
 <main>
+  <div class="az-row" id="azRow"></div>
   <div class="note">
     <b>Sources.</b> Entries badged <span class="v"><b style="color:var(--verified)">VERIFIED</b></span> are widely-attested verbatim quotes from the named show. Entries badged <b>TEACHING</b> are example sentences I wrote in the show's tone — they are <i>not</i> real lines, but use the target word/idiom correctly at C2 register. Treat TEACHING examples as reliable English for self-talk practice, not as quotable dialogue. Episode codes (e.g. <code>S04E06</code>) appear only when sufficiently certain.
   </div>
